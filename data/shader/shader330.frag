@@ -49,7 +49,7 @@ void main(void)
       fragColor = color;
     }
   }
-  else if (is_displacement)
+  else
   {
     vec4 pixel = texture(displacement_texture, texcoord_var.st + (displacement_animate * game_time));
     vec2 displacement = (pixel.rg - vec2(0.5, 0.5)) * 255;
