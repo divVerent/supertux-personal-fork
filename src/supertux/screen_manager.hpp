@@ -37,6 +37,8 @@ class MenuStorage;
 class ScreenFade;
 class VideoSystem;
 
+extern bool g_benchmark;
+
 /**
  * Manages, updates and draws all Screens, Controllers, Menus and the Console.
  */

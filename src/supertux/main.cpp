@@ -191,7 +191,7 @@ PhysfsSubsystem::PhysfsSubsystem(const char* argv0,
   androidInit.context = SDL_GetAndroidActivity();
   physfs_init_success = PHYSFS_init((const char*)(&androidInit));
 #else
-  physfs_init_success = PHYSFS_init(argv0); 
+  physfs_init_success = PHYSFS_init(argv0);
 #endif
 
   if (!physfs_init_success)
@@ -786,6 +786,7 @@ Main::run(int argc, char** argv)
       args.parse_args(argc, argv);
       g_log_level = args.get_log_level();
       g_log_tinygettext = args.log_tinygettext;
+      g_benchmark = args.benchmark;
     }
     catch(const std::exception& err)
     {

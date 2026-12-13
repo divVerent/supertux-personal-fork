@@ -172,6 +172,8 @@ TitleScreen::refresh_level()
 void
 TitleScreen::setup_sector(Sector& sector)
 {
+  benchmark_start_timing();
+
   auto& music = sector.get_singleton_by_type<MusicObject>();
   music.resume_music(true);
 
@@ -247,6 +249,7 @@ TitleScreen::update_level(float dt_sec)
   // Restart level if Tux is dying
   if (player.is_dying())
   {
+    benchmark_report_timing();
     m_titlesession->restart_level(true, true);
     setup_sector(m_titlesession->get_current_sector());
     return;
@@ -289,9 +292,12 @@ TitleScreen::update_level(float dt_sec)
   // Wrap around at the end of the level back to the beginning
   if (sector.get_width() - 320.f < player.get_pos().x)
   {
+    benchmark_report_timing();
     sector.activate(DEFAULT_SECTOR_NAME);
     sector.get_camera().reset(player.get_pos());
   }
+
+  ++m_benchmark_frames;
 }
 
 void
@@ -316,4 +322,23 @@ TitleScreen::get_status() const
   IntegrationStatus status;
   status.m_details.push_back("In main menu");
   return status;
+}
+
+void TitleScreen::benchmark_start_timing()
+{
+  m_benchmark_start = std::chrono::steady_clock::now();
+  m_benchmark_frames = 0;
+}
+
+void TitleScreen::benchmark_report_timing()
+{
+  if (!g_benchmark)
+  {
+    return;
+  }
+  std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
+  auto nsecs = std::chrono::duration_cast<std::chrono::nanoseconds>(now - m_benchmark_start).count();
+  double delta = 1e-9f * static_cast<double>(nsecs);
+  std::cout << "Benchmark result: " << delta << " seconds for " << m_benchmark_frames << " frames = " << (m_benchmark_frames / delta) << " fps." << std::endl;
+  std::quick_exit(0);
 }

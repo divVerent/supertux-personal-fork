@@ -21,6 +21,7 @@
 #include "supertux/screen.hpp"
 #include "util/currenton.hpp"
 
+#include <chrono>
 #include <string>
 
 #include "control/codecontroller.hpp"
@@ -57,6 +58,9 @@ private:
   void setup_sector(Sector& sector);
   void update_level(float dt_sec);
 
+  void benchmark_start_timing();
+  void benchmark_report_timing();
+
 private:
   Savegame& m_savegame;
   const bool m_christmas;
@@ -75,6 +79,9 @@ private:
   float m_logo_opacity;
   bool m_jump_was_released;
   bool m_fully_initialized;
+
+  std::chrono::steady_clock::time_point m_benchmark_start;
+  int m_benchmark_frames;
 
 private:
   TitleScreen(const TitleScreen&) = delete;

@@ -53,6 +53,8 @@
 #include <emscripten/html5.h>
 #endif
 
+bool g_benchmark = false;
+
 struct ScreenManager::FPS_Stats
 {
   FPS_Stats():
@@ -462,7 +464,7 @@ ScreenManager::process_events()
           m_menu_manager->on_window_resize();
         }
         break;
-      
+
       case SDL_EVENT_WINDOW_LEAVE_FULLSCREEN:
         if (g_config->use_fullscreen)
         {
@@ -630,6 +632,12 @@ void ScreenManager::loop_iter()
     // extremely large, so we just reduce those large time jumps to what can
     // be processed within a single frame.
     elapsed_time = max_elapsed_time;
+  }
+
+  if (g_benchmark)
+  {
+    // In benchmark mode, run as fast as possible.
+    elapsed_time = seconds_per_step;
   }
 
   bool always_draw = g_debug.draw_redundant_frames || g_config->frame_prediction;
