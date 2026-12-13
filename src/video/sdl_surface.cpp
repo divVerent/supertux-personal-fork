@@ -97,10 +97,7 @@ SDLSurface::from_file(const std::string& filename)
     SDL_ClearError();
     throw std::runtime_error(msg.str());
   }
-  else
-  {
-    return surface;
-  }
+  return surface;
 }
 
 int
