@@ -50,8 +50,10 @@
 #endif
 #elif defined(UNIX)
 #include <sys/utsname.h>
-#include <execinfo.h>
 #include <unistd.h>
+#if defined(__GLIBC__)
+#include <execinfo.h>
+#endif
 #endif
 
 void
@@ -76,7 +78,7 @@ static PCONTEXT pcontext = NULL;
 std::string
 dewrangle(const std::string& symbol)
 {
-#if defined(__GLIBCXX__) && !defined(WIN32)
+#if defined(__GLIBC__) && !defined(WIN32)
   // backtrace_symbols does not dewrangle c++ functions (for good reason). there
   // are probably much more briliant ways to get the backtrace (and directly
   // just their symbols) but i am too damn tired to look, so just substr the
@@ -221,7 +223,7 @@ ErrorHandler::get_stacktrace()
   }
 
   return callstack.str();
-#elif defined(UNIX)
+#elif defined(UNIX) && defined(__GLIBC__)
   void* array[128];
   size_t size;
 
