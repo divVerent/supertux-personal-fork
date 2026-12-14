@@ -554,9 +554,8 @@ TileMap::draw(DrawingContext& context)
   Vector pos(0.0f, 0.0f);
   int tx, ty;
 
-  std::unordered_map<Surface::BatchId,
-                     std::tuple<std::vector<SurfacePtr>,
-                                std::vector<Rectf>,
+  std::unordered_map<SurfacePtr,
+                     std::tuple<std::vector<Rectf>,
                                 std::vector<Rectf>>> batches;
 
   for (pos.x = start.x, tx = t_draw_rect.left; tx < t_draw_rect.right; pos.x += 32, ++tx) {
@@ -582,11 +581,10 @@ TileMap::draw(DrawingContext& context)
 
       const SurfacePtr& surface = Editor::is_active() ? tile.get_current_editor_surface() : tile.get_current_surface();
       if (surface) {
-        auto &batch = batches[surface->batch_id()];
-        std::get<0>(batch).emplace_back(surface);
-        std::get<1>(batch).emplace_back(surface->get_region());
-        std::get<2>(batch).emplace_back(pos, Sizef(static_cast<float>(surface->get_width()),
-                                                   static_cast<float>(surface->get_height())));
+        std::get<0>(batches[surface]).emplace_back(surface->get_region());
+        std::get<1>(batches[surface]).emplace_back(pos,
+                                                   Sizef(static_cast<float>(surface->get_width()),
+                                                         static_cast<float>(surface->get_height())));
       }
     }
   }
@@ -595,12 +593,13 @@ TileMap::draw(DrawingContext& context)
 
   for (auto& it : batches)
   {
-    std::vector<float> angles(std::get<0>(it.second).size(), 0.0f);
-    canvas.draw_surfaces_batch(std::move(std::get<0>(it.second)),
-                               std::move(std::get<1>(it.second)),
-                               std::move(std::get<2>(it.second)),
-                               std::move(angles),
-                               m_current_tint, m_z_pos);
+    const SurfacePtr& surface = it.first;
+    if (surface) {
+      canvas.draw_surface_batch(surface,
+                                std::move(std::get<0>(it.second)),
+                                std::move(std::get<1>(it.second)),
+                                m_current_tint, m_z_pos);
+    }
   }
 
   context.pop_transform();

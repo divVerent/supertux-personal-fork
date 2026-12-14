@@ -38,7 +38,6 @@ struct TextureRequest
   std::vector<Rectf> srcrects;
   std::vector<Rectf> dstrects;
   std::vector<float> angles;
-  std::vector<Flip> flips;
   Color color;
 };
 
